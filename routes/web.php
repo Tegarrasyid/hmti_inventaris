@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\PeminjamanController;
 use App\Http\Controllers\Admin\PengembalianController;
 use App\Http\Controllers\Admin\ArsipBarangController;
+use App\Http\Controllers\Admin\AnggotaController;
+use App\Http\Controllers\Admin\AdminController;
 
 
 // Halaman publik
@@ -80,11 +82,11 @@ Route::prefix('admin')
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        //Route untuk Kategori
+        //Route untuk Manajemen Kategori
         Route::resource('kategori', KategoriController::class)
         ->except(['show']);
 
-        //Route untuk Barang
+        //Route untuk ManajemenBarang
         Route::resource('barang', BarangController::class);
 
         // Arsip Barang
@@ -97,7 +99,7 @@ Route::prefix('admin')
         Route::delete('/arsip-barang/{id}/hapus-permanen', [ArsipBarangController::class, 'destroy'])
             ->name('arsip-barang.destroy');
 
-        //Route untuk Peminjaman
+        //Route untuk Manajemen Peminjaman
         Route::get('/peminjaman', [PeminjamanController::class, 'index'])
             ->name('peminjaman.index');
         Route::get('/peminjaman/{id}', [PeminjamanController::class, 'show'])
@@ -107,13 +109,58 @@ Route::prefix('admin')
         Route::post('/peminjaman/{id}/tolak', [PeminjamanController::class, 'reject'])
             ->name('peminjaman.reject');
 
-        // Route untuk Pengembalian
+        // Route untuk Manajemen Pengembalian
         Route::get('/pengembalian', [PengembalianController::class, 'index'])
             ->name('pengembalian.index');
         Route::get('/pengembalian/{id}', [PengembalianController::class, 'show'])
             ->name('pengembalian.show');
         Route::post('/pengembalian/{id}/konfirmasi', [PengembalianController::class, 'confirm'])
             ->name('pengembalian.confirm');
+
+        // Route untuk Manajemen Anggota
+        Route::get('/anggota', [AnggotaController::class, 'index'])
+            ->name('anggota.index');
+        Route::get('/anggota/tambah', [AnggotaController::class, 'create'])
+            ->name('anggota.create');
+        Route::post('/anggota', [AnggotaController::class, 'store'])
+            ->name('anggota.store');
+        Route::get('/anggota/{id}/edit', [AnggotaController::class, 'edit'])
+            ->name('anggota.edit');
+        Route::put('/anggota/{id}', [AnggotaController::class, 'update'])
+            ->name('anggota.update');
+        Route::put('/anggota/{id}/reset-password', [AnggotaController::class, 'resetPassword'])
+            ->name('anggota.reset-password');
+        Route::put('/anggota/{id}/status', [AnggotaController::class, 'toggleStatus'])
+            ->name('anggota.toggle-status');
+        Route::delete('/anggota/{id}', [AnggotaController::class, 'destroy'])
+            ->name('anggota.destroy');
+
+        // Route untuk Manajemen Admin
+        Route::get('/admin', [AdminController::class, 'index'])
+            ->name('admin.index');
+
+        Route::get('/admin/tambah', [AdminController::class, 'create'])
+            ->name('admin.create');
+
+        Route::post('/admin', [AdminController::class, 'store'])
+            ->name('admin.store');
+
+        Route::get('/admin/{id}/edit', [AdminController::class, 'edit'])
+            ->name('admin.edit');
+
+        Route::put('/admin/{id}', [AdminController::class, 'update'])
+            ->name('admin.update');
+
+        Route::put('/admin/{id}/reset-password', [AdminController::class, 'resetPassword'])
+            ->name('admin.reset-password');
+
+        Route::put('/admin/{id}/status', [AdminController::class, 'toggleStatus'])
+            ->name('admin.toggle-status');
+
+        Route::delete('/admin/{id}', [AdminController::class, 'destroy'])
+            ->name('admin.destroy');
+
+
     });
 
 // Route khusus user

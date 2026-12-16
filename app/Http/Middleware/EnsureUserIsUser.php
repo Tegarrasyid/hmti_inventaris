@@ -10,8 +10,23 @@ class EnsureUserIsUser
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || $request->user()->role !== 'user') {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        if (!auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        if (auth()->user()->role !== 'user') {
+            abort(403, 'Kamu tidak memiliki akses pengguna.');
+        }
+
+        if (!auth()->user()->is_active) {
+            auth()->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun kamu sudah dinonaktifkan.',
+            ]);
         }
 
         return $next($request);
