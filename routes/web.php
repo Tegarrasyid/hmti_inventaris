@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\PeminjamanController;
+use App\Http\Controllers\Admin\PengembalianController;
 
 
 // Halaman publik
@@ -95,6 +96,13 @@ Route::prefix('admin')
         Route::post('/peminjaman/{id}/tolak', [PeminjamanController::class, 'reject'])
             ->name('peminjaman.reject');
 
+        // Route untuk Pengembalian
+        Route::get('/pengembalian', [PengembalianController::class, 'index'])
+            ->name('pengembalian.index');
+        Route::get('/pengembalian/{id}', [PengembalianController::class, 'show'])
+            ->name('pengembalian.show');
+        Route::post('/pengembalian/{id}/konfirmasi', [PengembalianController::class, 'confirm'])
+            ->name('pengembalian.confirm');
     });
 
 // Route khusus user
