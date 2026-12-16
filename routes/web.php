@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\PeminjamanController;
 use App\Http\Controllers\Admin\PengembalianController;
+use App\Http\Controllers\Admin\ArsipBarangController;
 
 
 // Halaman publik
@@ -85,6 +86,16 @@ Route::prefix('admin')
 
         //Route untuk Barang
         Route::resource('barang', BarangController::class);
+
+        // Arsip Barang
+        Route::get('/arsip-barang', [ArsipBarangController::class, 'index'])
+            ->name('arsip-barang.index');
+        Route::get('/arsip-barang/{id}', [ArsipBarangController::class, 'show'])
+            ->name('arsip-barang.show');
+        Route::post('/arsip-barang/{id}/pulihkan', [ArsipBarangController::class, 'restore'])
+            ->name('arsip-barang.restore');
+        Route::delete('/arsip-barang/{id}/hapus-permanen', [ArsipBarangController::class, 'destroy'])
+            ->name('arsip-barang.destroy');
 
         //Route untuk Peminjaman
         Route::get('/peminjaman', [PeminjamanController::class, 'index'])

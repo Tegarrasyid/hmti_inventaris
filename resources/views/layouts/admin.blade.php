@@ -86,7 +86,7 @@
             color: #d7e2f1;
             padding: 11px 12px;
             border-radius: 7px;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
             font-size: 13px;
             text-decoration: none;
         }
@@ -287,6 +287,11 @@
            class="nav-link {{ request()->is('admin/laporan*') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-bar-graph"></i> Laporan
         </a>
+
+        <a href="{{ route('admin.arsip-barang.index') }}"
+            class="nav-link {{ request()->routeIs('admin.arsip-barang.*') ? 'active' : '' }}">
+                <i class="bi bi-archive"></i> Arsip Barang
+            </a>
     </nav>
 
     <div class="sidebar-bottom">
