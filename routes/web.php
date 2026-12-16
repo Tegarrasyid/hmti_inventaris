@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\BarangController;
+use App\Http\Controllers\Admin\PeminjamanController;
+
 
 // Halaman publik
 Route::get('/', function () {
@@ -69,9 +74,26 @@ Route::prefix('admin')
     ->middleware(['auth', 'admin'])
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        //Dashboard Admin
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+        //Route untuk Kategori
+        Route::resource('kategori', KategoriController::class)
+        ->except(['show']);
+
+        //Route untuk Barang
+        Route::resource('barang', BarangController::class);
+
+        //Route untuk Peminjaman
+        Route::get('/peminjaman', [PeminjamanController::class, 'index'])
+            ->name('peminjaman.index');
+        Route::get('/peminjaman/{id}', [PeminjamanController::class, 'show'])
+            ->name('peminjaman.show');
+        Route::post('/peminjaman/{id}/setujui', [PeminjamanController::class, 'approve'])
+            ->name('peminjaman.approve');
+        Route::post('/peminjaman/{id}/tolak', [PeminjamanController::class, 'reject'])
+            ->name('peminjaman.reject');
 
     });
 
