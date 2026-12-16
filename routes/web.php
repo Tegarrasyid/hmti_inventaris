@@ -3,12 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
-// Halaman utama
+// Halaman publik
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
-// Route untuk pengunjung yang belum login
+// Route pengunjung yang belum login
 Route::middleware('guest')->group(function () {
 
     // Login
@@ -40,15 +40,49 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
-// Route untuk pengguna yang sudah login
+// Route untuk semua pengguna yang sudah login
 Route::middleware('auth')->group(function () {
 
-    // Dashboard sementara
+    // Pengalihan dashboard berdasarkan role
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        // Login untuk admin
+        if (auth()->user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        // Login untuk user
+        if (auth()->user()->role === 'user') {
+            return redirect()->route('user.dashboard');
+        }
+
+        abort(403, 'Role akun tidak valid.');
     })->name('dashboard');
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 });
+
+// Route khusus admin
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
+
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
+
+    });
+
+// Route khusus user
+Route::prefix('user')
+    ->name('user.')
+    ->middleware(['auth', 'user'])
+    ->group(function () {
+
+        Route::get('/dashboard', function () {
+            return view('user.dashboard');
+        })->name('dashboard');
+
+    });
