@@ -11,6 +11,10 @@ use App\Http\Controllers\Admin\ArsipBarangController;
 use App\Http\Controllers\Admin\AnggotaController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\BarangController as UserBarangController;
+use App\Http\Controllers\User\PeminjamanController as UserPeminjamanController;
+
 
 
 
@@ -173,13 +177,48 @@ Route::prefix('admin')
     });
 
 // Route khusus user
-Route::prefix('user')
+Route::middleware(['auth', 'user'])
+    ->prefix('user')
     ->name('user.')
-    ->middleware(['auth', 'user'])
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('user.dashboard');
-        })->name('dashboard');
+        // Dashboard User
+        Route::get('/dashboard', [UserDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        // Daftar Barang
+        Route::get('/barang', [UserBarangController::class, 'index'])
+            ->name('barang.index');
+
+        // Detail Barang
+        Route::get('/barang/{id}', [UserBarangController::class, 'show'])
+            ->name('barang.show');
+
+        // Pengajuan Peminjaman
+        Route::get('/peminjaman/create', [UserPeminjamanController::class, 'create'])
+            ->name('peminjaman.create');
+
+        Route::post('/peminjaman', [UserPeminjamanController::class, 'store'])
+            ->name('peminjaman.store');
+
+        // Riwayat Peminjaman
+        Route::get('/peminjaman', [UserPeminjamanController::class, 'index'])
+            ->name('peminjaman.index');
+
+        // Form Pengajuan Peminjaman
+        Route::get('/peminjaman/create', [UserPeminjamanController::class, 'create'])
+            ->name('peminjaman.create');
+
+        // Simpan Pengajuan
+        Route::post('/peminjaman', [UserPeminjamanController::class, 'store'])
+            ->name('peminjaman.store');
+
+        // Detail Status Peminjaman
+        Route::get('/peminjaman/{id}', [UserPeminjamanController::class, 'show'])
+            ->name('peminjaman.show');
 
     });
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
