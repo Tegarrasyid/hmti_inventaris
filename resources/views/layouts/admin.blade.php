@@ -203,6 +203,39 @@
             border-bottom: 0;
             white-space: nowrap;
         }
+        .admin-notification {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 19px;
+    text-decoration: none;
+}
+
+.admin-notification:hover {
+    color: var(--blue);
+}
+
+.admin-notification-badge {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #dc3545;
+    color: white;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: bold;
+}
 
         .table td { padding-top: 13px; padding-bottom: 13px; }
         .badge-status { padding: 6px 9px; border-radius: 20px; font-size: 10px; }
@@ -313,7 +346,25 @@
         </button>
 
         <div class="topbar-right">
-            <i class="bi bi-bell fs-5 text-secondary"></i>
+            @php
+                $jumlahNotifikasiAdmin = auth()->user()
+                    ->unreadNotifications()
+                    ->count();
+            @endphp
+
+            <a href="{{ route('admin.notifikasi.index') }}"
+            class="admin-notification"
+            title="Notifikasi">
+
+                <i class="bi bi-bell-fill"></i>
+
+                @if($jumlahNotifikasiAdmin > 0)
+                    <span class="admin-notification-badge">
+                        {{ $jumlahNotifikasiAdmin > 99 ? '99+' : $jumlahNotifikasiAdmin }}
+                    </span>
+                @endif
+
+            </a>
 
             <div class="d-flex align-items-center gap-2">
                 <div class="admin-avatar">

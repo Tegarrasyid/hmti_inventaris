@@ -14,6 +14,11 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\BarangController as UserBarangController;
 use App\Http\Controllers\User\PeminjamanController as UserPeminjamanController;
+use App\Http\Controllers\User\NotifikasiController as UserNotifikasiController;
+use App\Http\Controllers\User\ProfilController;
+use App\Http\Controllers\Admin\NotifikasiController;
+use App\Http\Controllers\User\PengembalianController as UserPengembalianController;
+use App\Http\Controllers\Admin\NotifikasiController as AdminNotifikasiController;
 
 
 
@@ -122,6 +127,8 @@ Route::prefix('admin')
             ->name('pengembalian.show');
         Route::post('/pengembalian/{id}/konfirmasi', [PengembalianController::class, 'confirm'])
             ->name('pengembalian.confirm');
+        Route::put('/pengembalian/{id}/pemeriksaan', [PengembalianController::class, 'update'])
+            ->name('pengembalian.update');
 
         // Route untuk Manajemen Anggota
         Route::get('/anggota', [AnggotaController::class, 'index'])
@@ -174,6 +181,15 @@ Route::prefix('admin')
         Route::get('/laporan/export', [LaporanController::class, 'export'])
             ->name('laporan.export');
 
+        // Notifikasi Admin
+        Route::get('/notifikasi', [AdminNotifikasiController::class, 'index'])
+            ->name('notifikasi.index');
+
+        Route::post('/notifikasi/{id}/baca', [AdminNotifikasiController::class, 'read'])
+            ->name('notifikasi.read');
+
+        Route::post('/notifikasi/baca-semua', [AdminNotifikasiController::class, 'readAll'])
+            ->name('notifikasi.read-all');
     });
 
 // Route khusus user
@@ -216,6 +232,35 @@ Route::middleware(['auth', 'user'])
         // Detail Status Peminjaman
         Route::get('/peminjaman/{id}', [UserPeminjamanController::class, 'show'])
             ->name('peminjaman.show');
+
+        // Pengembalian Anggota
+        Route::get('/pengembalian/{peminjamanId}/create', [UserPengembalianController::class, 'create'])
+            ->name('pengembalian.create');
+
+        Route::post('/pengembalian/{peminjamanId}', [UserPengembalianController::class, 'store'])
+            ->name('pengembalian.store');
+
+        // Notifikasi Anggota
+        Route::get('/notifikasi', [UserNotifikasiController::class, 'index'])
+            ->name('notifikasi.index');
+
+        Route::post('/notifikasi/baca-semua', [UserNotifikasiController::class, 'readAll'])
+            ->name('notifikasi.read-all');
+
+        Route::post('/notifikasi/{id}/baca', [UserNotifikasiController::class, 'read'])
+            ->name('notifikasi.read');
+
+
+        // Profil Anggota
+        Route::get('/profil', [ProfilController::class, 'index'])
+            ->name('profil.index');
+
+        Route::put('/profil', [ProfilController::class, 'update'])
+            ->name('profil.update');
+
+        Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
+            ->name('profil.update-password');
+
 
     });
 

@@ -321,11 +321,24 @@
     </div>
 @endif
 
-<div class="d-flex justify-content-end">
+<div class="d-flex justify-content-end flex-wrap gap-2">
+
+    {{-- TOMBOL AJUKAN PENGEMBALIAN --}}
+    @if ($item->status === 'approved' && !$pengembalian)
+        <a href="{{ route('user.pengembalian.create', $item->id) }}"
+           class="btn btn-primary px-4">
+            <i class="bi bi-box-arrow-in-left me-1"></i>
+            Ajukan Pengembalian
+        </a>
+    @endif
+
+    {{-- TOMBOL KEMBALI --}}
     <a href="{{ route('user.peminjaman.index') }}"
        class="btn btn-outline-primary px-4">
-        <i class="bi bi-arrow-left"></i> Kembali ke Riwayat
+        <i class="bi bi-arrow-left"></i>
+        Kembali ke Riwayat
     </a>
+
 </div>
 
 @endsection

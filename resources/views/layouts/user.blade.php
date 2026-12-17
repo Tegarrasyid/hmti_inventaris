@@ -100,9 +100,141 @@
             width: 50px;
             height: 50px;
             object-fit: contain;
-            border-radius: 50%;
             padding: 4px;
         }
+
+        /* Tombol profil */
+.profile-dropdown .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #eef2f7;
+    color: #64748b;
+    font-size: 25px;
+    text-decoration: none;
+    border: none;
+    padding: 0;
+}
+
+.profile-dropdown .dropdown-toggle::after {
+    display: none;
+}
+
+.profile-dropdown .dropdown-menu {
+    min-width: 190px;
+    padding: 8px 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+    margin-top: 12px !important;
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 10px 16px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: #f1f5f9;
+    color: var(--blue);
+}
+
+.profile-dropdown .dropdown-item i {
+    margin-right: 8px;
+}
+
+/* Ikon notifikasi */
+.notification-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: #26364b !important;
+    font-size: 23px !important;
+    margin-right: 12px !important;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -2px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+    background: #dc3545;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+@media (max-width: 991px) {
+    .notification-link {
+        justify-content: flex-start;
+        width: auto;
+        margin: 5px 0 !important;
+    }
+
+    .notification-badge {
+        position: static;
+        margin-left: 8px;
+    }
+
+    .profile-dropdown .dropdown-menu {
+        margin-top: 5px !important;
+    }
+}
+
+/* Navbar dengan menu di tengah */
+.user-navbar .container {
+    position: relative;
+}
+
+.main-nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.main-nav .nav-link {
+    white-space: nowrap;
+}
+
+/* Bagian kanan navbar */
+.navbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Tampilan mobile */
+@media (max-width: 991px) {
+    .main-nav {
+        position: static;
+        transform: none;
+        margin-left: 0 !important;
+        align-items: flex-start !important;
+        width: 100%;
+    }
+
+    .navbar-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 10px;
+    }
+}
 
         @media (max-width: 768px) {
             .page-content {
@@ -135,55 +267,106 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="userNavbar">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
+        
+<div class="collapse navbar-collapse" id="userNavbar">
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}"
-                       href="{{ route('user.dashboard') }}">
-                        Beranda
+    {{-- MENU TENGAH --}}
+    <ul class="navbar-nav main-nav align-items-lg-center">
+
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}"
+               href="{{ route('user.dashboard') }}">
+                Beranda
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('user.barang.*') ? 'active' : '' }}"
+               href="{{ route('user.barang.index') }}">
+                Daftar Barang
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('user.peminjaman.*') ? 'active' : '' }}"
+               href="{{ route('user.peminjaman.index') }}">
+                Riwayat Peminjaman
+            </a>
+        </li>
+
+    </ul>
+
+    {{-- BAGIAN KANAN --}}
+    <div class="navbar-actions">
+
+        {{-- NOTIFIKASI --}}
+        <a class="nav-link notification-link {{ request()->routeIs('user.notifikasi.*') ? 'active' : '' }}"
+           href="{{ route('user.notifikasi.index') }}"
+           title="Notifikasi">
+
+            <i class="bi bi-bell-fill"></i>
+
+            @php
+                $jumlahNotifikasi = auth()->user()
+                    ->unreadNotifications()
+                    ->count();
+            @endphp
+
+            @if($jumlahNotifikasi > 0)
+                <span class="notification-badge">
+                    {{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}
+                </span>
+            @endif
+
+        </a>
+
+        {{-- DROPDOWN PROFIL --}}
+        <div class="nav-item dropdown profile-dropdown">
+
+            <a class="dropdown-toggle"
+               href="#"
+               role="button"
+               data-bs-toggle="dropdown"
+               aria-expanded="false"
+               title="Akun Saya">
+
+                <i class="bi bi-person-circle"></i>
+
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+
+                <li>
+                    <a class="dropdown-item"
+                       href="{{ route('user.profil.index') }}">
+                        <i class="bi bi-person"></i>
+                        Edit Profil
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('user.barang.*') ? 'active' : '' }}"
-                        href="{{ route('user.barang.index') }}">
-                        Daftar Barang
-                    </a>
+                <li>
+                    <hr class="dropdown-divider">
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('user.peminjaman.*') ? 'active' : '' }}"
-                    href="{{ route('user.peminjaman.index') }}">
-                        Riwayat Peminjaman
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('user/notifikasi*') ? 'active' : '' }}"
-                       href="{{ url('/user/notifikasi') }}">
-                        Notifikasi
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('user/profil*') ? 'active' : '' }}"
-                       href="{{ url('/user/profil') }}">
-                        Profil Saya
-                    </a>
-                </li>
-
-                <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                <li>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-primary btn-sm px-3">
-                            <i class="bi bi-box-arrow-right"></i> Keluar
+
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
                         </button>
                     </form>
                 </li>
 
             </ul>
+
         </div>
+
+    </div>
+
+</div>
+
     </div>
 </nav>
 
@@ -214,7 +397,7 @@
 
             <div class="col-md-5">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <img src="{{ asset('images/hmti.jpg') }}" class="footer-logo" alt="Logo HMTI">
+                    <img src="{{ asset('images/TI.png') }}" class="footer-logo" alt="Logo HMTI">
                     <div>
                         <h6 class="fw-bold mb-0">HMTI UMP</h6>
                         <small>Universitas Muhammadiyah Purwokerto</small>

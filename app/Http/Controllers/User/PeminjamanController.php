@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
+use App\Notifications\PeminjamanNotification;
 
 class PeminjamanController extends Controller
 {
@@ -162,9 +164,34 @@ class PeminjamanController extends Controller
             throw $e;
         }
 
+        // KIRIM NOTIFIKASI KE ADMIN
+        User::where('role', 'admin')
+            ->where('is_active', true)
+            ->get()
+            ->each(function ($admin) {
+                $admin->notify(new PeminjamanNotification(
+                    'Pengajuan Peminjaman Baru',
+                    'Ada anggota yang mengajukan peminjaman barang. Silakan periksa pengajuan tersebut.',
+                    route('admin.peminjaman.index'),
+                    'info'
+                ));
+            });
+            
+        // KIRIM NOTIFIKASI KE ANGGOTA 
+        auth()->user()->notify(
+            new PeminjamanNotification(
+                'Pengajuan Berhasil Dikirim',
+                'Pengajuan peminjaman kamu berhasil dikirim dan sedang menunggu persetujuan admin.',
+                route('user.peminjaman.index'),
+                'info'
+            )
+        );
+
         return redirect()
             ->route('user.dashboard')
             ->with('success', 'Pengajuan peminjaman berhasil dikirim. Silakan tunggu persetujuan admin.');
+
+
     }
 
 

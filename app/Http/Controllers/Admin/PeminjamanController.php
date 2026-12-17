@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
+use App\Notifications\PeminjamanNotification;
 
 class PeminjamanController extends Controller
 {
@@ -159,6 +161,27 @@ class PeminjamanController extends Controller
                     ]);
             }, 3);
 
+
+
+            $peminjaman = DB::table('peminjaman')
+                ->where('id', $id)
+                ->first();
+
+            if ($peminjaman) {
+                $anggota = User::find($peminjaman->user_id);
+
+                if ($anggota) {
+                    $anggota->notify(
+                        new PeminjamanNotification(
+                            'Peminjaman Disetujui',
+                            'Pengajuan peminjaman kamu telah disetujui oleh admin. Silakan periksa detail peminjaman.',
+                            route('user.peminjaman.show', $peminjaman->id),
+                            'success'
+                        )
+                    );
+                }
+            }
+
             return redirect()
                 ->route('admin.peminjaman.show', $id)
                 ->with('success', 'Peminjaman berhasil disetujui dan stok telah diperbarui.');
@@ -204,6 +227,26 @@ class PeminjamanController extends Controller
 
         if (!$berhasil) {
             return back()->with('error', 'Peminjaman ini sudah diproses sebelumnya.');
+        }
+
+        $peminjaman = DB::table('peminjaman')
+            ->where('id', $id)
+            ->first();
+
+        if ($peminjaman) {
+            $anggota = User::find($peminjaman->user_id);
+
+            if ($anggota) {
+                $anggota->notify(
+                    new PeminjamanNotification(
+                        'Peminjaman Ditolak',
+                        'Pengajuan peminjaman kamu ditolak. Alasan: ' .
+                            ($peminjaman->alasan_penolakan ?: 'Tidak ada keterangan dari admin.'),
+                        route('user.peminjaman.show', $peminjaman->id),
+                        'danger'
+                    )
+                );
+            }
         }
 
         return redirect()
