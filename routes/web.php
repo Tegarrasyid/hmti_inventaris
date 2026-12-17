@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\PengembalianController;
 use App\Http\Controllers\Admin\ArsipBarangController;
 use App\Http\Controllers\Admin\AnggotaController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\LaporanController;
+
 
 
 // Halaman publik
@@ -160,6 +162,13 @@ Route::prefix('admin')
         Route::delete('/admin/{id}', [AdminController::class, 'destroy'])
             ->name('admin.destroy');
 
+
+        // Route Laporan
+        Route::get('/laporan', [LaporanController::class, 'index'])
+            ->name('laporan.index');
+
+        Route::get('/laporan/export', [LaporanController::class, 'export'])
+            ->name('laporan.export');
 
     });
 
