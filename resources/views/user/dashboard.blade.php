@@ -1,256 +1,353 @@
 
-@extends('layouts.user')
+    @extends('layouts.user')
 
-@section('title', 'Beranda')
+    @section('title', 'Beranda')
 
-@section('content')
+    @section('content')
 
-{{-- HERO --}}
-<div class="hero-user mb-4">
-    <div class="row align-items-center">
-        <div class="col-lg-7">
-            <span class="hero-label">
-                <i class="bi bi-box-seam"></i> INVENTARIS HMTI UMP
-            </span>
+    {{-- ==========================================
+        HERO / BANNER UTAMA
+    ========================================== --}}
+    <div class="hero-user mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="hero-label">
+                    <i class="bi bi-box-seam"></i> INVENTARIS HMTI UMP
+                </span>
 
-            <h2 class="fw-bold mt-3">
-                Sistem Inventaris<br>
-                Peminjaman Barang
-                <span>HMTI UMP</span>
-            </h2>
+                <h2 class="fw-bold mt-3">
+                    Sistem Inventaris<br>
+                    Peminjaman Barang
+                    <span>HMTI UMP</span>
+                </h2>
 
-            <p class="text-secondary mt-3">
-                Temukan barang yang kamu butuhkan dan ajukan peminjaman
-                dengan mudah melalui sistem inventaris HMTI.
-            </p>
-
-            <div class="d-flex gap-2 flex-wrap mt-4">
-                <a href="{{ url('/user/barang') }}" class="btn btn-primary px-4">
-                    <i class="bi bi-search"></i> Lihat Daftar Barang
-                </a>
-
-                <a href="{{ url('/user/peminjaman') }}" class="btn btn-outline-primary px-4">
-                    Riwayat Peminjaman
-                </a>
-            </div>
-        </div>
-
-        <div class="col-lg-5 text-center mt-4 mt-lg-0">
-            <div class="hero-illustration">
-                <i class="bi bi-laptop"></i>
-                <i class="bi bi-box-seam box-icon"></i>
-                <i class="bi bi-clipboard-check clipboard-icon"></i>
-            </div>
-        </div>
-    </div>
-</div>
-
-{{-- SAPAAN --}}
-<div class="mb-4">
-    <h4 class="fw-bold mb-1">
-        Halo, {{ auth()->user()->name }}! 👋
-    </h4>
-    <p class="text-secondary mb-0">
-        Selamat datang di sistem inventaris HMTI UMP.
-        Berikut ringkasan aktivitas peminjamanmu.
-    </p>
-</div>
-
-{{-- STATISTIK --}}
-<div class="row g-3 mb-5">
-
-    <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="stat-icon blue">
-                <i class="bi bi-journal-text"></i>
-            </div>
-            <div>
-                <small>Total Peminjaman</small>
-                <h3>{{ $totalPeminjaman }}</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="stat-icon orange">
-                <i class="bi bi-clock-history"></i>
-            </div>
-            <div>
-                <small>Menunggu</small>
-                <h3>{{ $menunggu }}</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="stat-icon green">
-                <i class="bi bi-check-circle"></i>
-            </div>
-            <div>
-                <small>Disetujui</small>
-                <h3>{{ $disetujui }}</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="stat-icon purple">
-                <i class="bi bi-clipboard-check"></i>
-            </div>
-            <div>
-                <small>Selesai</small>
-                <h3>{{ $selesai }}</h3>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-{{-- BARANG POPULER --}}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h5 class="fw-bold mb-1">Barang Tersedia</h5>
-        <p class="text-secondary small mb-0">
-            Beberapa barang inventaris HMTI yang dapat dipinjam.
-        </p>
-    </div>
-
-    <a href="{{ url('/user/barang') }}" class="text-primary text-decoration-none small fw-bold">
-        Lihat Semua <i class="bi bi-arrow-right"></i>
-    </a>
-</div>
-
-<div class="row g-3 mb-5">
-    @forelse($barang as $item)
-        <div class="col-6 col-md-3">
-            <div class="item-card h-100">
-
-                <div class="item-image">
-                    @if($item->foto)
-                        <img src="{{ asset('storage/' . $item->foto) }}"
-                             alt="{{ $item->nama }}">
-                    @else
-                        <i class="bi bi-box-seam"></i>
-                    @endif
-                </div>
-
-                <div class="p-3">
-                    <span class="category-label">
-                        {{ $item->kategori ?? 'Tanpa Kategori' }}
-                    </span>
-
-                    <h6 class="fw-bold mt-2 mb-1">{{ $item->nama }}</h6>
-
-                    <small class="text-secondary">
-                        Kode: {{ $item->kode }}
-                    </small>
-
-                    <div class="mt-2 small">
-                        Stok tersedia:
-                        <strong class="text-primary">
-                            {{ $item->stok_tersedia }}
-                        </strong>
-                    </div>
-
-                    <div class="mt-3">
-                        <a href="{{ url('/user/barang/' . $item->id) }}"
-                           class="btn btn-outline-primary btn-sm w-100">
-                            Lihat Detail
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    @empty
-        <div class="col-12">
-            <div class="alert alert-light border text-center">
-                Belum ada barang yang tersedia.
-            </div>
-        </div>
-    @endforelse
-</div>
-
-{{-- RIWAYAT TERBARU --}}
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h5 class="fw-bold mb-1">Riwayat Peminjaman</h5>
-                <p class="text-secondary small mb-0">
-                    Aktivitas peminjaman barang terbaru.
+                <p class="text-secondary mt-3">
+                    Temukan barang yang kamu butuhkan dan ajukan peminjaman
+                    dengan mudah melalui sistem inventaris HMTI.
                 </p>
+
+                <div class="d-flex gap-2 flex-wrap mt-4">
+                    <a href="{{ route('user.barang.index') }}"
+                    class="btn btn-primary px-4">
+                        <i class="bi bi-search"></i>
+                        Lihat Daftar Barang
+                    </a>
+
+                    @auth
+                        <a href="{{ route('user.peminjaman.index') }}"
+                        class="btn btn-outline-primary px-4">
+                            Lihat Peminjaman
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                        class="btn btn-outline-primary px-4">
+                            Login untuk Meminjam
+                        </a>
+                    @endauth
+                </div>
             </div>
 
-            <a href="{{ url('/user/peminjaman') }}"
-               class="text-primary text-decoration-none small fw-bold">
-                Lihat Semua
-            </a>
+            <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                <div class="hero-illustration">
+                    <i class="bi bi-laptop"></i>
+                    <i class="bi bi-box-seam box-icon"></i>
+                    <i class="bi bi-clipboard-check clipboard-icon"></i>
+                </div>
+            </div>
         </div>
-
-        <div class="table-responsive">
-            <table class="table align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>No.</th>
-                        <th>Tanggal Pinjam</th>
-                        <th>Rencana Kembali</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($riwayat as $index => $item)
-                        <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->tanggal_pinjam)->format('d/m/Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->tanggal_rencana_kembali)->format('d/m/Y') }}</td>
-                            <td>
-                                @php
-                                    $statusClass = [
-                                        'pending' => 'warning',
-                                        'approved' => 'success',
-                                        'rejected' => 'danger',
-                                        'returned' => 'primary',
-                                        'cancelled' => 'secondary',
-                                    ][$item->status] ?? 'secondary';
-
-                                    $statusLabel = [
-                                        'pending' => 'Menunggu',
-                                        'approved' => 'Disetujui',
-                                        'rejected' => 'Ditolak',
-                                        'returned' => 'Selesai',
-                                        'cancelled' => 'Dibatalkan',
-                                    ][$item->status] ?? ucfirst($item->status);
-                                @endphp
-
-                                <span class="badge text-bg-{{ $statusClass }}">
-                                    {{ $statusLabel }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="text-center text-secondary py-4">
-                                Kamu belum memiliki riwayat peminjaman.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
     </div>
-</div>
 
-@endsection
 
-@push('styles')
-<style>
+    {{-- ==========================================
+        SAPAAN PENGGUNA
+    ========================================== --}}
+    <div class="mb-4">
+        @auth
+            <h4 class="fw-bold mb-1">
+                Halo, {{ auth()->user()->name }}! 👋
+            </h4>
+            <p class="text-secondary mb-0">
+                Selamat datang kembali di sistem inventaris HMTI UMP.
+                Berikut informasi inventaris yang tersedia.
+            </p>
+        @else
+            <h4 class="fw-bold mb-1">
+                Selamat Datang di Inventaris HMTI UMP! 👋
+            </h4>
+            <p class="text-secondary mb-0">
+                Silakan jelajahi barang inventaris HMTI UMP.
+                Login terlebih dahulu untuk mengajukan peminjaman.
+            </p>
+        @endauth
+    </div>
+
+
+    {{-- ==========================================
+        STATISTIK PEMINJAMAN
+    ========================================== --}}
+    @auth
+        @if(auth()->user()->role === 'user')
+
+            {{-- STATISTIK PEMINJAMAN --}}
+            <div class="row g-3 mb-5">
+
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                        <div>
+                            <small>Total Peminjaman</small>
+                            <h3>{{ $totalPeminjaman }}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div>
+                            <small>Menunggu</small>
+                            <h3>{{ $menunggu }}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div>
+                            <small>Disetujui</small>
+                            <h3>{{ $disetujui }}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+                        <div>
+                            <small>Selesai</small>
+                            <h3>{{ $selesai }}</h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        @endif
+    @endauth
+
+
+    {{-- ==========================================
+        BARANG TERSEDIA
+    ========================================== --}}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Barang Tersedia</h5>
+            <p class="text-secondary small mb-0">
+                Beberapa barang inventaris HMTI yang dapat dipinjam.
+            </p>
+        </div>
+
+        <a href="{{ route('user.barang.index') }}"
+        class="text-primary text-decoration-none small fw-bold">
+            Lihat Semua <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-3 mb-5">
+        @forelse($barang as $item)
+            <div class="col-6 col-md-3">
+                <div class="item-card h-100">
+
+                    <div class="item-image">
+                        @if($item->foto)
+                            <img src="{{ asset('storage/' . $item->foto) }}"
+                                alt="{{ $item->nama }}">
+                        @else
+                            <i class="bi bi-box-seam"></i>
+                        @endif
+                    </div>
+
+                    <div class="p-3">
+                        <span class="category-label">
+                            {{ $item->kategori ?? 'Tanpa Kategori' }}
+                        </span>
+
+                        <h6 class="fw-bold mt-2 mb-1">
+                            {{ $item->nama }}
+                        </h6>
+
+                        <small class="text-secondary">
+                            Kode: {{ $item->kode }}
+                        </small>
+
+                        <div class="mt-2 small">
+                            Stok tersedia:
+                            <strong class="text-primary">
+                                {{ $item->stok_tersedia }}
+                            </strong>
+                        </div>
+
+                        <div class="mt-3">
+                            <a href="{{ route('user.barang.show', $item->id) }}"
+                            class="btn btn-outline-primary btn-sm w-100">
+                                Lihat Detail
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        @empty
+            <div class="col-12">
+                <div class="alert alert-light border text-center">
+                    Belum ada barang yang tersedia.
+                </div>
+            </div>
+        @endforelse
+    </div>
+
+
+    {{-- ==========================================
+        PANDUAN PENGGUNAAN
+    ========================================== --}}
+    <div class="guide-section mb-4" id="panduan-penggunaan">
+
+        <div class="mb-3">
+            <h5 class="fw-bold mb-1">Panduan Penggunaan</h5>
+            <p class="text-secondary small mb-0">
+                Pelajari cara menggunakan sistem peminjaman barang.
+            </p>
+        </div>
+
+        <div class="row align-items-center g-3">
+
+            {{-- Ilustrasi --}}
+            <div class="col-lg-4">
+                <div class="guide-illustration">
+                    <div class="guide-circle"></div>
+
+                    <i class="bi bi-clipboard-check guide-main-icon"></i>
+                    <i class="bi bi-check-circle-fill guide-check-icon"></i>
+                    <i class="bi bi-info-circle-fill guide-info-icon"></i>
+                </div>
+            </div>
+
+            {{-- Langkah Penggunaan --}}
+            <div class="col-lg-8">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="guide-card">
+                            <div class="guide-number">1</div>
+                            <div>
+                                <h6>Daftar atau Login</h6>
+                                <p>Masuk ke akun Anda terlebih dahulu.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="guide-card">
+                            <div class="guide-number">2</div>
+                            <div>
+                                <h6>Ajukan Peminjaman</h6>
+                                <p>Pilih barang dan isi formulir peminjaman.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="guide-card">
+                            <div class="guide-number">3</div>
+                            <div>
+                                <h6>Tunggu Persetujuan</h6>
+                                <p>Admin akan memproses permintaan Anda.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="guide-card">
+                            <div class="guide-number">4</div>
+                            <div>
+                                <h6>Gunakan & Kembalikan</h6>
+                                <p>Gunakan barang sesuai keperluan dan kembalikan tepat waktu.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    {{-- ==========================================
+        TENTANG HMTI UMP
+    ========================================== --}}
+    <div class="about-section">
+        <div class="row align-items-center g-4">
+
+            {{-- Deskripsi --}}
+            <div class="col-lg-6">
+                <h5 class="fw-bold mb-2">Tentang HMTI UMP</h5>
+
+                <p class="about-highlight">
+                    Kenali lebih dekat Himpunan Mahasiswa Teknik Informatika
+                    Universitas Muhammadiyah Purwokerto.
+                </p>
+
+                <p class="about-description">
+                    HMTI UMP merupakan wadah bagi mahasiswa Teknik Informatika
+                    untuk mengembangkan potensi, berkolaborasi, dan berkontribusi
+                    dalam bidang akademik maupun organisasi.
+                </p>
+
+                <a href="https://ump.ac.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-right-circle-fill me-1"></i>
+                    Pelajari Lebih Lanjut
+                </a>
+            </div>
+
+            {{-- Foto Gedung UMP --}}
+            <div class="col-lg-6">
+                <div class="about-image">
+                    <img src="{{ asset('images/gedung-ump.jpg') }}"
+                        alt="Gedung Universitas Muhammadiyah Purwokerto">
+
+                    <div class="about-image-overlay"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @endsection
+
+
+    {{-- ==========================================
+        CSS DASHBOARD USER
+    ========================================== --}}
+    @push('styles')
+    <style>
+
+    /* ========================================
+    HERO
+    ======================================== */
+
     .hero-user {
         background: linear-gradient(115deg, #eaf3ff, #f8fbff);
         border-radius: 18px;
@@ -309,6 +406,11 @@
         color: #3987dc;
     }
 
+
+    /* ========================================
+    STATISTIK
+    ======================================== */
+
     .stat-card {
         background: white;
         padding: 20px 15px;
@@ -343,10 +445,30 @@
         font-size: 20px;
     }
 
-    .stat-icon.blue { background: #e6f1ff; color: #1765c1; }
-    .stat-icon.orange { background: #fff2df; color: #e49a23; }
-    .stat-icon.green { background: #e1f7eb; color: #15945b; }
-    .stat-icon.purple { background: #f0eaff; color: #7954c8; }
+    .stat-icon.blue {
+        background: #e6f1ff;
+        color: #1765c1;
+    }
+
+    .stat-icon.orange {
+        background: #fff2df;
+        color: #e49a23;
+    }
+
+    .stat-icon.green {
+        background: #e1f7eb;
+        color: #15945b;
+    }
+
+    .stat-icon.purple {
+        background: #f0eaff;
+        color: #7954c8;
+    }
+
+
+    /* ========================================
+    BARANG TERSEDIA
+    ======================================== */
 
     .item-card {
         background: white;
@@ -390,34 +512,219 @@
         font-size: 10px;
     }
 
-    @media(max-width: 576px) {
-        .hero-user {
-            padding: 25px 20px;
+
+
+    /* ========================================
+    PANDUAN PENGGUNAAN
+    ======================================== */
+
+    .guide-section {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 10px 0 25px;
+        margin-bottom: 15px;
+    }
+
+    .guide-section h5,
+    .about-section h5 {
+        color: #17345d;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .guide-illustration {
+        position: relative;
+        min-height: 170px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f1f7ff, #e2efff);
+        border-radius: 12px;
+    }
+
+    .guide-circle {
+        position: absolute;
+        width: 145px;
+        height: 145px;
+        border-radius: 50%;
+        background: #d4e8ff;
+    }
+
+    .guide-main-icon {
+        position: relative;
+        z-index: 1;
+        font-size: 105px;
+        color: #1765c1;
+        transform: rotate(-7deg);
+        filter: drop-shadow(5px 8px 5px rgba(23, 101, 193, .15));
+    }
+
+    .guide-check-icon {
+        position: absolute;
+        z-index: 2;
+        top: 22px;
+        right: 24%;
+        font-size: 28px;
+        color: #2583df;
+        background: white;
+        border-radius: 50%;
+    }
+
+    .guide-info-icon {
+        position: absolute;
+        z-index: 2;
+        bottom: 25px;
+        right: 18%;
+        font-size: 36px;
+        color: #1765c1;
+        background: white;
+        border-radius: 50%;
+    }
+
+    .guide-card {
+        height: 100%;
+        min-height: 72px;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 12px;
+        background: #f1f6ff;
+        border: none;
+        border-radius: 9px;
+        transition: .2s;
+    }
+
+    .guide-card:hover {
+        background: #e8f2ff;
+        transform: translateY(-2px);
+    }
+
+    .guide-number {
+        width: 25px;
+        height: 25px;
+        min-width: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1765c1;
+        color: white;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .guide-card h6 {
+        color: #17345d;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 1px 0 4px;
+    }
+
+    .guide-card p {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+
+    /* ========================================
+    TENTANG HMTI UMP
+    ======================================== */
+
+    .about-section {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 10px 0 0;
+        overflow: hidden;
+    }
+
+    .about-highlight {
+        color: #263b59;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+
+    .about-description {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 14px;
+    }
+
+    .about-image {
+        position: relative;
+        height: 190px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #eaf3ff;
+    }
+
+    .about-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+
+    .about-image-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            90deg,
+            rgba(255,255,255,.05),
+            transparent 50%
+        );
+        pointer-events: none;
+    }
+
+
+    /* ========================================
+    RESPONSIVE
+    ======================================== */
+
+    @media (max-width: 991px) {
+        .guide-illustration {
+            min-height: 150px;
         }
 
-        .hero-user h2 {
-            font-size: 26px;
+        .guide-main-icon {
+            font-size: 90px;
         }
 
-        .hero-illustration {
-            min-height: 140px;
-        }
-
-        .hero-illustration > .bi-laptop {
-            font-size: 110px;
-        }
-
-        .stat-card {
-            padding: 13px 10px;
-            gap: 8px;
-        }
-
-        .stat-icon {
-            width: 35px;
-            height: 35px;
-            min-width: 35px;
-            font-size: 17px;
+        .about-image {
+            height: 210px;
         }
     }
-</style>
-@endpush
+
+    @media (max-width: 576px) {
+        .guide-section {
+            padding-bottom: 20px;
+        }
+
+        .guide-illustration {
+            min-height: 130px;
+        }
+
+        .guide-main-icon {
+            font-size: 80px;
+        }
+
+        .guide-card {
+            min-height: 75px;
+            padding: 10px;
+        }
+
+        .about-image {
+            height: 170px;
+        }
+    }
+
+
+    </style>
+    @endpush

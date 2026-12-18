@@ -121,16 +121,36 @@
                 </p>
 
                 @if($item->stok_tersedia > 0)
-                    <a href="{{ route('user.peminjaman.create', ['barang_id' => $item->id]) }}"
-                       class="btn btn-primary px-4 mt-2">
-                        <i class="bi bi-clipboard-plus"></i>
-                        Ajukan Peminjaman
-                    </a>
+
+                    @auth
+                        @if(auth()->user()->role === 'user')
+                            <a href="{{ route('user.peminjaman.create', ['barang_id' => $item->id]) }}"
+                            class="btn btn-primary px-4 mt-2">
+                                <i class="bi bi-clipboard-plus"></i>
+                                Ajukan Peminjaman
+                            </a>
+                        @elseif(auth()->user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}"
+                            class="btn btn-outline-primary px-4 mt-2">
+                                <i class="bi bi-speedometer2"></i>
+                                Kembali ke Dashboard Admin
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}"
+                        class="btn btn-primary px-4 mt-2">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Login untuk Meminjam
+                        </a>
+                    @endauth
+
                 @else
+
                     <button class="btn btn-secondary px-4 mt-2" disabled>
                         <i class="bi bi-x-circle"></i>
                         Stok Tidak Tersedia
                     </button>
+
                 @endif
 
             </div>

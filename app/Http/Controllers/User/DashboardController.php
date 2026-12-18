@@ -9,27 +9,43 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $userId = auth()->id();
+        // Statistik hanya untuk pengguna yang sudah login.
+        $totalPeminjaman = 0;
+        $menunggu = 0;
+        $disetujui = 0;
+        $selesai = 0;
+        $riwayat = collect();
 
-        $totalPeminjaman = DB::table('peminjaman')
-            ->where('user_id', $userId)
-            ->count();
+        if (auth()->check() && auth()->user()->role === 'user') {
+            $userId = auth()->id();
 
-        $menunggu = DB::table('peminjaman')
-            ->where('user_id', $userId)
-            ->where('status', 'pending')
-            ->count();
+            $totalPeminjaman = DB::table('peminjaman')
+                ->where('user_id', $userId)
+                ->count();
 
-        $disetujui = DB::table('peminjaman')
-            ->where('user_id', $userId)
-            ->where('status', 'approved')
-            ->count();
+            $menunggu = DB::table('peminjaman')
+                ->where('user_id', $userId)
+                ->where('status', 'pending')
+                ->count();
 
-        $selesai = DB::table('peminjaman')
-            ->where('user_id', $userId)
-            ->where('status', 'returned')
-            ->count();
+            $disetujui = DB::table('peminjaman')
+                ->where('user_id', $userId)
+                ->where('status', 'approved')
+                ->count();
 
+            $selesai = DB::table('peminjaman')
+                ->where('user_id', $userId)
+                ->where('status', 'returned')
+                ->count();
+
+            $riwayat = DB::table('peminjaman')
+                ->where('user_id', $userId)
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get();
+        }
+
+        // Informasi barang dapat dilihat oleh semua pengunjung.
         $barang = DB::table('barang')
             ->leftJoin('kategori', 'barang.kategori_id', '=', 'kategori.id')
             ->whereNull('barang.deleted_at')
@@ -45,12 +61,6 @@ class DashboardController extends Controller
             )
             ->orderByDesc('barang.stok_tersedia')
             ->limit(4)
-            ->get();
-
-        $riwayat = DB::table('peminjaman')
-            ->where('user_id', $userId)
-            ->orderByDesc('created_at')
-            ->limit(5)
             ->get();
 
         return view('user.dashboard', compact(

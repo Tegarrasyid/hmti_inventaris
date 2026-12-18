@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
 
@@ -32,10 +31,23 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        $request->session()->regenerate();
-
         $user = Auth::user();
 
+        // Periksa apakah akun masih aktif
+        if (!$user->is_active) {
+            Auth::logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun kamu sedang dinonaktifkan. Silakan hubungi admin.',
+            ])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        // Arahkan berdasarkan role
         if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
@@ -49,11 +61,10 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->withErrors([
+        return redirect()->route('home')->withErrors([
             'email' => 'Role akun tidak valid.',
         ]);
     }
-
 
     // Menampilkan halaman registrasi
     public function showRegister()
@@ -61,7 +72,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    // Memproses registrasi user
+    // Memproses registrasi anggota
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -75,13 +86,14 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => $validated['password'],
             'role' => 'user',
+            'is_active' => true,
         ]);
 
         Auth::login($user);
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')
+        return redirect()->route('user.dashboard')
             ->with('success', 'Registrasi berhasil. Selamat datang!');
     }
 
@@ -93,7 +105,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()->route('home')
             ->with('success', 'Kamu berhasil logout.');
     }
 
