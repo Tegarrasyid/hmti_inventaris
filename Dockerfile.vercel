@@ -28,7 +28,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # Memasang konfigurasi Caddy
 COPY Caddyfile /etc/caddy/Caddyfile
 
-RUN apk add --no-cache unzip
+RUN apk add --no-cache unzip ca-certificates \
+    && update-ca-certificates
 
 # Memasang dependency Laravel
 COPY composer.json composer.lock ./
