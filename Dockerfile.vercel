@@ -1,0 +1,68 @@
+
+# Tahap 1: Build frontend Laravel menggunakan Vite
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci
+
+COPY . .
+
+RUN npm run build
+
+
+# Tahap 2: Menyiapkan Laravel dengan FrankenPHP
+FROM dunglas/frankenphp:1-php8.4-alpine AS runtime
+
+WORKDIR /app
+
+# Konfigurasi PHP production dan ekstensi database
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions pdo_mysql bcmath
+
+# Memasang Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Memasang konfigurasi Caddy
+COPY Caddyfile /etc/caddy/Caddyfile
+
+RUN apk add --no-cache unzip
+
+# Memasang dependency Laravel
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-dev \
+    --no-scripts \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --optimize-autoloader
+
+# Menyalin seluruh source code Laravel
+COPY . .
+
+# Menyalin hasil build Vite
+COPY --from=frontend /app/public/build ./public/build
+
+# Menyiapkan direktori yang dibutuhkan Laravel
+RUN mkdir -p \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Menjalankan Laravel package discovery setelah source code tersedia
+RUN php artisan package:discover --ansi
+
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV LOG_CHANNEL=stderr
+ENV PORT=80
+
+# Menjalankan FrankenPHP
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
