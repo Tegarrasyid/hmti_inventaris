@@ -48,6 +48,9 @@ COPY . .
 # Menyalin hasil build Vite
 COPY --from=frontend /app/public/build ./public/build
 
+# Menyiapkan symbolic link storage
+RUN php artisan storage:link
+
 # Menyiapkan direktori yang dibutuhkan Laravel
 RUN mkdir -p \
     storage/framework/cache/data \
