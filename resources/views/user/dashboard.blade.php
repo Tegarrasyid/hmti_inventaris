@@ -325,7 +325,7 @@
             {{-- Foto Gedung UMP --}}
             <div class="col-lg-6">
                 <div class="about-image">
-                    <img src="{{ asset('images/gedung-ump.jpg') }}"
+                    <img src="{{ asset('images/fts.jpg') }}"
                         alt="Gedung Universitas Muhammadiyah Purwokerto">
 
                     <div class="about-image-overlay"></div>
