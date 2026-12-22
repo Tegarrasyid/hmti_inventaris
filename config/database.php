@@ -44,6 +44,7 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
@@ -60,8 +61,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Pdo\Mysql::ATTR_SSL_CA => env('DB_SSL_CA'),
-            Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => true,
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_VERIFY_SERVER_CERT : PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT) => true,
             ]) : [],
         ],
 
